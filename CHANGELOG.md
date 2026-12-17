@@ -1,5 +1,8 @@
 # 변경 내역
 
+## [1.9.0](https://github.com/jjkkkk/PDFpagedesk/releases/tag/v1.9.0)
+- R19에서 여러 PDF의 순서와 범위를 지정하고 새 탭에서 미리 본 뒤 별도 PDF로 저장할 수 있다.
+
 ## [1.8.0](https://github.com/jjkkkk/PDFpagedesk/releases/tag/v1.8.0)
 - 사용자별 고정 실행기 설치와 버전 전환을 도입했다. 기존 기본 앱 등록 경로를 새 실행기로 연결한다.
 
