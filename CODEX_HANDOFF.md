@@ -6,4 +6,5 @@
 - Launcher.c와 Launch.py는 시작 및 기본 앱 등록, install.py와 stable_launch.py는 설치와 버전 선택, updates.py는 ZIP 검사, WindowsShell.py는 Windows 연동, app.py는 PDF와 로컬 서버, app.js·index.html·style.css는 화면을 담당한다.
 - 고정 경로는 %LOCALAPPDATA%\Programs\PDFPageDesk\PDFPageDesk.exe다. 사용자 데이터는 %LOCALAPPDATA%\PDFPageDesk에 있다. 업데이트 때 설정·복구 데이터와 기본 앱 경로를 유지한다.
 - 이전 검증에서 1.7 Chromium 탐색·복사·실행 취소, 1.7→1.8 이전, 모의 후속 버전 전환, 구버전 거부, ZIP 검사와 태그 파일 해시 비교가 통과했다. Windows 탐색기 더블클릭과 실제 기본 앱 유지 동작은 미검증이다. 릴리스 첨부 실패와 대응은 BUGS.md를 참조한다.
-- ROADMAP.md의 R04는 검토 중이며 R05~R08, R11~R13, R18가 제작 예정이다. 제작 명세에 작업량을 포함한다. 승인된 새 제작 범위는 없다. 다음 제작 요청 시 GitHub 기록과 대화를 합쳐 명세를 제시하고 사용자 확인을 기다린다.- R19 완료. Chromium에서 파일 순서와 범위, 취소, 잘못된 범위, 새 탭 미리보기, 별도 저장, 삽입 및 실행 취소를 확인했다. 출력 내용과 원본 해시, 1.8 업데이트 모의 설치와 GitHub ZIP 재다운로드를 검증했다. Windows 실기 미검증. B01은 계속 발생한다.
+- ROADMAP.md의 R04는 검토 중이며 R05~R08, R11~R13, R18, R20~R22가 제작 예정이다. 제작 명세에 작업량을 포함한다. 승인된 새 제작 범위는 없다. 다음 제작 요청 시 GitHub 기록과 대화를 합쳐 명세를 제시하고 사용자 확인을 기다린다.
+- R19 완료. Chromium에서 파일 순서와 범위, 취소, 잘못된 범위, 새 탭 미리보기, 별도 저장, 삽입 및 실행 취소를 확인했다. 출력 내용과 원본 해시, 1.8 업데이트 모의 설치와 GitHub ZIP 재다운로드를 검증했다. Windows 실기 미검증. B01은 계속 발생한다.
