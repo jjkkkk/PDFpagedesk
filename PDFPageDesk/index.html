@@ -14,8 +14,8 @@
 <button id="open">열기</button><button id="save" class="primary" disabled>저장</button><button id="find">검색</button><button id="reading" aria-pressed="false">문서만 보기</button>
 <details id="more"><summary>더보기 ⋯</summary><nav aria-label="페이지 편집">
 <div class="tools"><button id="new">새 작업</button><button id="merge">PDF 합치기</button><button id="add">PDF 삽입</button><button id="print" title="Ctrl+P" disabled>인쇄</button><button id="saveCopy" disabled>다른 이름으로 저장</button></div><div class="tools"><button id="undo" title="Ctrl+Z">↶ 실행 취소</button><button id="redo" title="Ctrl+Shift+Z">↷ 다시 실행</button></div>
-<div class="tools"><button data-edit id="left">↶ 회전</button><button data-edit id="right">↷ 회전</button><button data-edit id="a4">A4 전환</button><button data-edit id="replace">교체</button><button data-edit id="remove">삭제</button></div>
-<div class="tools"><button data-edit id="front">맨 앞으로</button><button data-edit id="back">맨 뒤로</button><button data-edit id="extract">선택 저장</button></div>
+<div class="tools"><button data-edit id="left">↶ 회전</button><button data-edit id="right">↷ 회전</button><button data-edit id="a4">A4 전환</button><button data-edit id="replace">교체</button><button data-edit id="remove">선택 삭제</button><button id="clearPages">전체 삭제</button></div>
+<div class="tools"><button data-edit id="front">제일 위로</button><button data-edit id="back">제일 아래로</button><button data-edit id="extract">선택 저장</button></div>
 </nav></details></header>
 <main>
 
@@ -27,10 +27,16 @@
 </section>
 </div>
 </main>
-<footer><input id="updateFile" type="file" accept=".zip" hidden><button id="update" title="새 버전 ZIP 선택">1.9 · 업데이트</button><span id="status" role="status"></span><span id="selection"></span></footer>
+<footer><input id="updateFile" type="file" accept=".zip" hidden><button id="update" title="새 버전 ZIP 선택">1.9.1 · 업데이트</button><span id="status" role="status"></span><span id="selection"></span></footer>
 <input id="mergeFiles" type="file" accept=".pdf,application/pdf" multiple hidden>
 <input id="input" type="file" accept=".pdf,application/pdf" multiple hidden>
-<dialog id="importDialog"><form method="dialog"><div class="section"><h2 id="importTitle">PDF 삽입</h2><button value="cancel" aria-label="닫기">×</button></div><div class="dialog-body"><p id="importWhere"></p><div id="sources"></div><button type="button" id="sort">파일명 순으로 정렬</button></div><div class="dialog-actions"><button value="cancel">취소</button><button type="button" class="primary" id="insert">삽입</button></div></form></dialog>
+<dialog id="importDialog"><form method="dialog"><div class="section"><h2 id="importTitle">PDF 삽입</h2><button value="cancel" aria-label="닫기">×</button></div><div id="fileActions" hidden>
+<button type="button" id="firstFiles">제일 위로</button>
+<button type="button" id="lastFiles">제일 아래로</button>
+<button type="button" id="deleteFiles">선택 삭제</button>
+<button type="button" id="clearFiles">전체 삭제</button>
+<button type="button" id="restoreFiles">실행 취소</button>
+</div><div class="dialog-body"><p id="importWhere"></p><div id="sources"></div><button type="button" id="sort">파일명 순으로 정렬</button></div><div class="dialog-actions"><button value="cancel">취소</button><button type="button" class="primary" id="insert">삽입</button></div></form></dialog>
 <dialog id="saveDialog"><form method="dialog"><div class="section"><h2>PDF 저장</h2><button aria-label="닫기">×</button></div><div class="dialog-body"><p id="saveSummary"></p><label>파일 이름 <input id="filename" maxlength="180" value="PDF_편집본.pdf"></label><label class="check"><input type="checkbox" id="compact"> 화질 유지 압축</label><p id="saveInfo" role="status"></p></div><div class="dialog-actions"><button type="button" id="openSaved" hidden>저장본 열기</button><button type="button" class="primary" id="download">저장</button></div></form></dialog>
 <script src="app.js" defer></script>
 </body></html>

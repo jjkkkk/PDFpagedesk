@@ -40,3 +40,12 @@ select{font:inherit;color:inherit;background:white;border:1px solid #cbd8e4;bord
 header{padding:3px 8px;gap:5px;justify-content:flex-start}header h1{font-size:14px;white-space:nowrap}header>.tabs{flex:1;min-width:0;background:transparent;padding:0;border:0;align-items:center}header button,summary,.viewer-tools button{padding:3px 7px}header .tab{border-radius:5px}#more{position:relative}summary{cursor:pointer;white-space:nowrap}#more nav{position:absolute;right:0;z-index:5;top:100%;width:min(330px,92vw);padding:12px;box-shadow:0 4px 20px #20334230;border:1px solid var(--line);border-radius:6px}.viewer-tools{min-height:32px;padding:2px 8px}.viewer-tools #jump{width:5em;padding:2px}#caption{margin-right:auto}footer{min-height:24px;padding:2px 8px}footer button{padding:1px 6px}
 #searchBar:not([hidden]){display:flex;align-items:center;gap:5px;padding:4px;flex-wrap:wrap}#query{max-width:40vw}.reading header,.reading footer,.reading .viewer-tools,.reading aside,.reading #splitter{display:none}.reading header:has(#reading){display:contents}.reading header>*:not(#reading){display:none}.reading #reading{position:fixed;right:8px;top:6px;z-index:3;opacity:.8}.reading #canvas{padding:2px}
 @media(max-width:780px){header h1{display:none}}
+
+#fileActions:not([hidden]){display:flex;flex-wrap:wrap;gap:4px;background:white;padding:5px 12px}
+#fileActions button{padding:4px 7px}
+.source strong[draggable]{cursor:grab;user-select:none;flex:1}
+.source.before{box-shadow:inset 0 3px var(--accent)}
+.source.after{box-shadow:inset 0 -3px var(--accent)}
+#more nav{max-height:calc(100dvh - 52px);overflow:auto}
+
+#importDialog form{display:flex;flex-direction:column;max-height:84dvh}

@@ -1,5 +1,8 @@
 # 변경 내역
 
+## [1.9.1](https://github.com/jjkkkk/PDFpagedesk/releases/tag/v1.9.1)
+- 합치기 파일과 썸네일의 다중 이동, 선택·전체 삭제 및 복원, 파일 드래그 정렬을 지원한다.
+
 ## [1.9.0](https://github.com/jjkkkk/PDFpagedesk/releases/tag/v1.9.0)
 - R19에서 여러 PDF의 순서와 범위를 지정하고 새 탭에서 미리 본 뒤 별도 PDF로 저장할 수 있다.
 

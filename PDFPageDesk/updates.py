@@ -8,7 +8,7 @@ from pathlib import Path
 
 from install import install_home, install_version
 
-VERSION = (1, 9, 0)
+VERSION = (1, 9, 1)
 
 
 def unpack_update(data, root):

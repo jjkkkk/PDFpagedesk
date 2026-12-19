@@ -232,6 +232,7 @@ function updateSelection() {
   $('count').textContent = rows.length + '쪽';
   $('selection').textContent = selected.size ? selected.size + '쪽 선택' : '';
   const tab = tabs.find(item => item.id === activeTab);
+  $('clearPages').disabled = busy || !rows.length;
   $('save').disabled = busy || !rows.length;
   $('save').textContent = tab?.originalKey ? '저장' : 'PDF 저장';
   $('saveCopy').disabled = $('print').disabled = busy || !rows.length;
@@ -453,7 +454,54 @@ function parseRange(value, count) {
   }
   return [...result].sort((a, b) => a - b);
 }
+function updateFileActions() {
+  const any = pending.files.some(file => file.checked);
+  for (const id of ['firstFiles', 'lastFiles', 'deleteFiles']) $(id).disabled = !any;
+  $('clearFiles').disabled = !pending.files.length;
+  $('restoreFiles').disabled = !pending.history.length;
+  $('insert').disabled = pending.merging && pending.files.length < 2;
+}
+function changeFiles(next) {
+  if (next.every((file, i) => file === pending.files[i]) && next.length === pending.files.length) return;
+  pending.history.push(pending.files.map(file => ({...file})));
+  if (pending.history.length > 60) pending.history.shift();
+  pending.files = next;
+  renderSources();
+}
+function moveFiles(index) {
+  const files = pending.files;
+  const rest = file => !file.checked;
+  changeFiles([...files.slice(0,index).filter(rest), ...files.filter(file => file.checked),
+    ...files.slice(index).filter(rest)]);
+  $('sources').querySelector('input:checked')?.closest('.source').scrollIntoView({block:'nearest'});
+}
+$('firstFiles').onclick = () => moveFiles(0);
+$('lastFiles').onclick = () => moveFiles(pending.files.length);
+$('restoreFiles').onclick = () => {
+  if (!pending.history.length) return;
+  pending.files = pending.history.pop();
+  renderSources();
+};
+$('importDialog').addEventListener('keydown', event => {
+  if (pending.merging && event.ctrlKey && event.key.toLowerCase() === 'z' && event.target.type !== 'text') {
+    event.preventDefault();
+    $('restoreFiles').click();
+  }
+});
+function deleteFiles(whole) {
+  const next = whole ? [] : pending.files.filter(file => !file.checked);
+  if (!next.length && !confirm('합치기 목록을 모두 비울까요? 원본 파일은 유지됩니다.')) return;
+  changeFiles(next);
+}
+$('clearFiles').onclick = () => deleteFiles(true);
+$('deleteFiles').onclick = () => deleteFiles(false);
 function renderSources() {
+  $('fileActions').hidden = !pending.merging;
+  updateFileActions();
+  if (!pending.files.length) {
+    $('sources').textContent = '목록이 비었습니다. 실행 취소로 복원할 수 있습니다.';
+    return;
+  }
   $('sources').replaceChildren();
   pending.files.forEach((file, index) => {
     const block = document.createElement('div');
@@ -471,10 +519,48 @@ function renderSources() {
       button.setAttribute('aria-label', name);
       button.disabled = !pending.files[index + offset];
       button.onclick = () => {
-        [pending.files[index], pending.files[index + offset]] = [pending.files[index + offset], file];
-        renderSources();
+        const next = pending.files.slice();
+        [next[index], next[index + offset]] = [next[index + offset], file];
+        changeFiles(next);
       };
       controls.append(button);
+    }
+    if (pending.merging) {
+      const check = document.createElement('input');
+      check.type = 'checkbox';
+      check.checked = !!file.checked;
+      check.setAttribute('aria-label', file.name + ' 선택');
+      check.onchange = () => {
+        file.checked = check.checked;
+        updateFileActions();
+      };
+      title.draggable = true;
+      title.title = '끌어서 파일 순서 변경';
+      title.prepend('⠿ ');
+      top.append(check);
+      title.ondragstart = event => {
+        if (!file.checked) {
+          pending.files.forEach(item => { item.checked = item === file; });
+          $('sources').querySelectorAll('[type=checkbox]').forEach((box,i) => { box.checked = i === index; });
+          updateFileActions();
+        }
+        event.dataTransfer.setData('application/x-desk-merge', file.key);
+        event.dataTransfer.effectAllowed = 'move';
+      };
+      const after = event => event.clientY > block.getBoundingClientRect().top + block.offsetHeight / 2;
+      block.ondragover = event => {
+        if (!event.dataTransfer.types.includes('application/x-desk-merge')) return;
+        event.preventDefault();
+        block.className = 'source ' + (after(event) ? 'after' : 'before');
+      };
+      block.ondragleave = () => { block.className = 'source'; };
+      block.ondrop = event => {
+        event.stopPropagation();
+        event.preventDefault();
+        block.className = 'source';
+        const key = event.dataTransfer.getData('application/x-desk-merge');
+        if (pending.files.some(item => item.key === key && item.checked)) moveFiles(index + Number(after(event)));
+      };
     }
     top.append(title, controls);
     const label = document.createElement('label');
@@ -569,7 +655,8 @@ async function importFiles(files, position, replacing = null, merging = false) {
     }
     if (failed.length) alert(failed.join('\n'));
     if (!imported.length || (merging && imported.length < 2)) return;
-    pending = {files: imported, position, replacing, merging};
+    pending = {files: imported, position, replacing, merging, history: []};
+    $('insert').disabled = false;
     $('insert').textContent = merging ? '합치기 미리보기' : '삽입';
     if (!merging && imported.every(file => file.count === 1)) {
       $('insert').click();
@@ -577,7 +664,7 @@ async function importFiles(files, position, replacing = null, merging = false) {
     }
     $('importTitle').textContent = merging ? 'PDF 합치기' : replacing ? '페이지 교체' : 'PDF 삽입';
     $('importWhere').textContent = merging
-      ? '↑ ↓로 파일 순서를 정하고 범위를 입력하세요. 빈칸은 전체 페이지입니다. 새 탭에서 결과를 확인한 뒤 PDF 저장을 누르세요.'
+      ? '파일명을 끌거나 체크한 파일을 이동하세요. 파일별로 범위를 입력하세요. 빈칸은 전체 페이지입니다. 새 탭에서 결과를 확인한 뒤 PDF 저장을 누르세요.'
       : replacing ? replacing.size + '쪽 교체'
       : (position === 0 ? '맨 앞' : position === rows.length ? '맨 뒤' : position + '쪽 뒤') + '에 삽입';
     renderSources();
@@ -617,8 +704,7 @@ $('insert').onclick = () => {
   } catch (error) { alert(error.message); }
 };
 $('sort').onclick = () => {
-  pending.files.sort((a, b) => a.name.localeCompare(b.name, 'ko', {numeric: true}));
-  renderSources();
+  changeFiles([...pending.files].sort((a, b) => a.name.localeCompare(b.name, 'ko', {numeric: true})));
 };
 function pickFiles(position, replacing = null, separate = false) {
   openInTabs = separate;
@@ -699,9 +785,17 @@ async function receiveFiles() {
   setTimeout(receiveFiles, 1000);
 }
 $('replace').onclick = () => pickFiles(rows.findIndex(row => selected.has(row.id)), new Set(selected));
-$('front').onclick = () => move(selected, 0);
-$('back').onclick = () => move(selected, rows.length);
+function moveSelectedPages(index) {
+  move(selected, index);
+  pages.querySelector('[aria-selected="true"]')?.scrollIntoView({block:'nearest'});
+}
+$('front').onclick = () => moveSelectedPages(0);
+$('back').onclick = () => moveSelectedPages(rows.length);
+$('clearPages').onclick = () => {
+  if (rows.length && confirm('현재 탭의 모든 페이지를 삭제할까요? 실행 취소로 복원할 수 있습니다.')) commit([], []);
+};
 $('remove').onclick = () => {
+  if (selected.size === rows.length) return $('clearPages').click();
   if (selected.size) {
     const next = rows.filter(row => !selected.has(row.id));
     const position = rows.findIndex(row => row.id === current);
